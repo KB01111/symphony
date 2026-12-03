@@ -18,6 +18,11 @@ defmodule SymphonyElixirWeb.Router do
     plug(SymphonyElixirWeb.AuthPlug)
   end
 
+  pipeline :api do
+    plug(:fetch_session)
+    plug(SymphonyElixirWeb.AuthPlug)
+  end
+
   scope "/", SymphonyElixirWeb do
     get("/healthz", HealthController, :show)
     get("/dashboard.css", StaticAssetController, :dashboard_css)
@@ -45,7 +50,7 @@ defmodule SymphonyElixirWeb.Router do
   end
 
   scope "/", SymphonyElixirWeb do
-    pipe_through(:require_auth)
+    pipe_through(:api)
 
     get("/api/v1/state", ObservabilityApiController, :state)
 
