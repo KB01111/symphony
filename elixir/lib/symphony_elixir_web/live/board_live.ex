@@ -306,9 +306,20 @@ defmodule SymphonyElixirWeb.BoardLive do
         )
 
       {:error, reason} ->
+        columns =
+          build_columns(
+            socket.assigns.states,
+            socket.assigns.terminal_states,
+            [],
+            running,
+            blocked,
+            socket.assigns.filter
+          )
+
         assign(socket,
           running: running,
           blocked: blocked,
+          columns: columns,
           loading: false,
           task_ref: nil,
           error: "Tracker request failed: " <> format_reason(reason)
@@ -417,6 +428,14 @@ defmodule SymphonyElixirWeb.BoardLive do
   end
 
   defp format_time(_datetime), do: ""
+
+  defp format_reason({:linear_api_status, status}) do
+    "Linear API returned HTTP #{status}. Check the API key and project slug."
+  end
+
+  defp format_reason({:linear_graphql_errors, _errors}) do
+    "Linear rejected the GraphQL request. Check the API key and project slug."
+  end
 
   defp format_reason(reason) do
     reason
