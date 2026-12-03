@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+**/.elixir_ls
+**/_build
+**/cover
+**/deps
+**/doc
+**/log
+**/node_modules
+**/tmp

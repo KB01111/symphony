@@ -52,8 +52,18 @@ defmodule SymphonyElixirWeb.Layouts do
 
   @spec app(map()) :: Phoenix.LiveView.Rendered.t()
   def app(assigns) do
+    assigns = assign_new(assigns, :current_user, fn -> nil end)
+
     ~H"""
     <main class="app-shell">
+      <%= if @current_user do %>
+        <nav class="auth-bar" aria-label="Account">
+          <span class="auth-identity">
+            <%= @current_user["email"] || @current_user["name"] || "Signed in" %>
+          </span>
+          <a class="auth-link" href="/auth/logout">Sign out</a>
+        </nav>
+      <% end %>
       {@inner_content}
     </main>
     """

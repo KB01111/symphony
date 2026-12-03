@@ -14,7 +14,12 @@ defmodule SymphonyElixirWeb.Router do
     plug(:put_secure_browser_headers)
   end
 
+  pipeline :require_auth do
+    plug(SymphonyElixirWeb.AuthPlug)
+  end
+
   scope "/", SymphonyElixirWeb do
+    get("/healthz", HealthController, :show)
     get("/dashboard.css", StaticAssetController, :dashboard_css)
     get("/favicon.png", StaticAssetController, :favicon)
     get("/vendor/phoenix_html/phoenix_html.js", StaticAssetController, :phoenix_html_js)
@@ -22,13 +27,26 @@ defmodule SymphonyElixirWeb.Router do
     get("/vendor/phoenix_live_view/phoenix_live_view.js", StaticAssetController, :phoenix_live_view_js)
   end
 
-  scope "/", SymphonyElixirWeb do
+  scope "/auth", SymphonyElixirWeb do
     pipe_through(:browser)
 
-    live("/", DashboardLive, :index)
+    get("/login", AuthController, :login)
+    get("/callback", AuthController, :callback)
+    get("/logout", AuthController, :logout)
+    post("/logout", AuthController, :logout)
   end
 
   scope "/", SymphonyElixirWeb do
+    pipe_through([:browser, :require_auth])
+
+    live_session :authenticated, on_mount: [{SymphonyElixirWeb.AuthHook, :default}] do
+      live("/", DashboardLive, :index)
+    end
+  end
+
+  scope "/", SymphonyElixirWeb do
+    pipe_through(:require_auth)
+
     get("/api/v1/state", ObservabilityApiController, :state)
 
     match(:*, "/", ObservabilityApiController, :method_not_allowed)

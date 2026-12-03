@@ -5,10 +5,17 @@ defmodule SymphonyElixirWeb.Endpoint do
 
   use Phoenix.Endpoint, otp_app: :symphony_elixir
 
+  @secure_cookies System.get_env("MIX_ENV") == "prod" and
+                    System.get_env("SYMPHONY_INSECURE_COOKIES") != "1"
+
   @session_options [
     store: :cookie,
     key: "_symphony_elixir_key",
-    signing_salt: "symphony-session"
+    signing_salt: "symphony-session",
+    same_site: "Lax",
+    http_only: true,
+    secure: @secure_cookies,
+    max_age: 604_800
   ]
 
   socket("/live", Phoenix.LiveView.Socket,
