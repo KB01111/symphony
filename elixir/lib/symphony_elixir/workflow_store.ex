@@ -1,6 +1,6 @@
 defmodule SymphonyElixir.WorkflowStore do
   @moduledoc """
-  Caches the last known good workflow and reloads it when `WORKFLOW.md` changes.
+  Caches the last known good workflow and reloads it when \`WORKFLOW.md\` changes.
   """
 
   use GenServer
@@ -87,12 +87,12 @@ defmodule SymphonyElixir.WorkflowStore do
   end
 
   def handle_call(:force_reload, _from, %State{} = state) do
-    case reload_state(state) do
+    case load_state(state.path) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
 
-      {:error, reason, new_state} ->
-        {:reply, {:error, reason}, new_state}
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
     end
   end
 
