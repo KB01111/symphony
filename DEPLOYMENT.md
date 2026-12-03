@@ -1,11 +1,31 @@
 # Symphony deployment
 
-This fork adds Clerk OAuth to the Symphony observability dashboard and packages the
-Elixir implementation as a Docker image for Dokploy.
+This fork adds Clerk OAuth, a provider settings UI, and a tracker-backed kanban board
+to the Symphony observability dashboard. It packages the Elixir implementation as a
+Docker image for Dokploy.
 
 - Fork: <https://github.com/KB01111/symphony>
 - Public URL: <https://symphony.kbhelios.dpdns.org>
 - Dokploy project: `Symphony` → `production` → application `Symphony`
+
+## UI
+
+- `/` — live runtime dashboard with a provider badge and quick links.
+- `/board` — kanban columns built from the tracker's active and terminal states.
+  Cards are read-only, show labels/priority/assignee, and mark running or blocked
+  agent sessions. The board refreshes every 20 seconds.
+- `/settings` — connect Linear, GitHub Issues, Jira Cloud, Asana, GitLab, or the
+  in-memory tracker. Provider profiles are retained when switching between providers.
+  You can also edit the board states, required labels, agent concurrency, turn limit,
+  and Codex command.
+
+Settings are stored in `/data/settings.json` (mode `0600`) and merged over the
+`WORKFLOW.md` front matter at load time. Secrets are never sent back to the browser:
+password fields show only "already configured" or the `$ENV_VAR` reference they use.
+Use **Restore WORKFLOW.md** to delete all UI overrides.
+
+Mount a persistent volume at `/data` in Dokploy. Without a volume, the settings file,
+workspaces, and logs are recreated when the container is replaced.
 
 ## Authentication
 
@@ -46,12 +66,13 @@ The container runs as the unprivileged `symphony` user and stores logs/workspace
 
 - `/data/log`
 - `/data/workspaces`
+- `/data/settings.json`
 
 The default workflow at `deploy/WORKFLOW.md` uses the in-memory tracker, so the
 dashboard runs without a tracker token but no agents are dispatched. To run real work,
-replace `deploy/WORKFLOW.md` with a workflow for Linear/GitHub/Jira/Asana/GitLab and
-provide the matching credentials and Codex auth (`OPENAI_API_KEY`, `CODEX_API_KEY`, or a
-mounted `~/.codex/auth.json`).
+either connect a provider in **Settings** or replace `deploy/WORKFLOW.md` with a workflow
+for Linear/GitHub/Jira/Asana/GitLab and provide the matching credentials and Codex auth
+(`OPENAI_API_KEY`, `CODEX_API_KEY`, or a mounted `~/.codex/auth.json`).
 
 ## Dokploy
 

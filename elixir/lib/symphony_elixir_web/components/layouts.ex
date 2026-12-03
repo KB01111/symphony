@@ -9,6 +9,7 @@ defmodule SymphonyElixirWeb.Layouts do
   def root(assigns) do
     assigns =
       assigns
+      |> assign_new(:page_title, fn -> "Symphony" end)
       |> assign(:csrf_token, Plug.CSRFProtection.get_csrf_token())
       |> assign(:dashboard_css_url, SymphonyElixirWeb.StaticAssets.dashboard_css_url())
       |> assign(:favicon_url, SymphonyElixirWeb.StaticAssets.favicon_url())
@@ -20,7 +21,7 @@ defmodule SymphonyElixirWeb.Layouts do
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content={@csrf_token} />
-        <title>Symphony Observability</title>
+        <title><%= @page_title %></title>
         <link rel="icon" type="image/png" sizes="128x128" href={@favicon_url} />
         <script defer src="/vendor/phoenix_html/phoenix_html.js"></script>
         <script defer src="/vendor/phoenix/phoenix.js"></script>
@@ -52,18 +53,41 @@ defmodule SymphonyElixirWeb.Layouts do
 
   @spec app(map()) :: Phoenix.LiveView.Rendered.t()
   def app(assigns) do
-    assigns = assign_new(assigns, :current_user, fn -> nil end)
+    assigns =
+      assigns
+      |> assign_new(:current_user, fn -> nil end)
+      |> assign_new(:active_page, fn -> nil end)
 
     ~H"""
     <main class="app-shell">
-      <%= if @current_user do %>
-        <nav class="auth-bar" aria-label="Account">
-          <span class="auth-identity">
-            <%= @current_user["email"] || @current_user["name"] || "Signed in" %>
-          </span>
-          <a class="auth-link" href="/auth/logout">Sign out</a>
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">S</span>
+          <span class="brand-name">Symphony</span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Primary">
+          <a class={"nav-link" <> if(@active_page == :dashboard, do: " nav-link-active", else: "")} href="/">
+            Dashboard
+          </a>
+          <a class={"nav-link" <> if(@active_page == :board, do: " nav-link-active", else: "")} href="/board">
+            Board
+          </a>
+          <a class={"nav-link" <> if(@active_page == :settings, do: " nav-link-active", else: "")} href="/settings">
+            Settings
+          </a>
         </nav>
-      <% end %>
+
+        <div class="topbar-account">
+          <%= if @current_user do %>
+            <span class="account-email">
+              <%= @current_user["email"] || @current_user["name"] || "Signed in" %>
+            </span>
+            <a class="auth-link" href="/auth/logout">Sign out</a>
+          <% end %>
+        </div>
+      </header>
+
       {@inner_content}
     </main>
     """

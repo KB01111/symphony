@@ -8,6 +8,7 @@ defmodule SymphonyElixir.WorkflowStore do
 
   alias SymphonyElixir.Config
   alias SymphonyElixir.Config.Schema
+  alias SymphonyElixir.Settings
   alias SymphonyElixir.Workflow
 
   @poll_interval_ms 1_000
@@ -156,7 +157,8 @@ defmodule SymphonyElixir.WorkflowStore do
 
   defp load_state(path) do
     with {:ok, workflow} <- Workflow.load(path),
-         {:ok, settings} <- Schema.parse(workflow.config),
+         merged_config <- Settings.apply_overrides(workflow.config),
+         {:ok, settings} <- Schema.parse(merged_config),
          :ok <- Config.validate_settings(settings),
          {:ok, stamp} <- current_stamp(path) do
       {:ok, %State{path: path, stamp: stamp, workflow: workflow, settings: settings}}

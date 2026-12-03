@@ -5,6 +5,7 @@ defmodule SymphonyElixirWeb.DashboardLive do
 
   use Phoenix.LiveView, layout: {SymphonyElixirWeb.Layouts, :app}
 
+  alias SymphonyElixir.{Config, ProviderCatalog}
   alias SymphonyElixirWeb.{Endpoint, ObservabilityPubSub, Presenter}
   @runtime_tick_ms 1_000
 
@@ -12,6 +13,8 @@ defmodule SymphonyElixirWeb.DashboardLive do
   def mount(_params, _session, socket) do
     socket =
       socket
+      |> assign(:active_page, :dashboard)
+      |> assign(:page_title, "Dashboard · Symphony")
       |> assign(:payload, load_payload())
       |> assign(:now, DateTime.utc_now())
 
@@ -53,9 +56,21 @@ defmodule SymphonyElixirWeb.DashboardLive do
             <p class="hero-copy">
               Current state, retry pressure, token usage, and orchestration health for the active Symphony runtime.
             </p>
+
+            <div class="hero-actions">
+              <a class="button-link" href="/board">Open kanban board</a>
+              <a class="button-link button-link-secondary" href="/settings">Provider settings</a>
+            </div>
           </div>
 
           <div class="status-stack">
+            <span :if={@payload[:tracker]} class="provider-pill">
+              <span class="provider-dot"></span>
+              <strong><%= @payload.tracker.label %></strong>
+              <span :if={@payload.tracker.scope} class="provider-scope">
+                <%= @payload.tracker.scope %>
+              </span>
+            </span>
             <span class="status-badge status-badge-live">
               <span class="status-badge-dot"></span>
               Live
@@ -331,6 +346,21 @@ defmodule SymphonyElixirWeb.DashboardLive do
 
   defp load_payload do
     Presenter.state_payload(orchestrator(), snapshot_timeout_ms())
+    |> Map.put(:tracker, tracker_summary())
+  end
+
+  defp tracker_summary do
+    case Config.settings() do
+      {:ok, settings} ->
+        %{
+          kind: settings.tracker.kind,
+          label: ProviderCatalog.label(settings.tracker.kind),
+          scope: ProviderCatalog.scope_label(settings.tracker)
+        }
+
+      _ ->
+        nil
+    end
   end
 
   defp orchestrator do

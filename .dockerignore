@@ -8,4 +8,6 @@
 **/doc
 **/log
 **/node_modules
+**/symphony_settings.json
 **/tmp
+docker-build*.log

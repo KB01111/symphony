@@ -46,6 +46,8 @@ defmodule SymphonyElixirWeb.Router do
 
     live_session :authenticated, on_mount: [{SymphonyElixirWeb.AuthHook, :default}] do
       live("/", DashboardLive, :index)
+      live("/board", BoardLive, :index)
+      live("/settings", SettingsLive, :index)
     end
   end
 
